@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault - Modern Password Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container" id="app-container">
+        <!-- Hamburger Menu -->
+        <div class="hamburger-menu" id="hamburger-menu" style="display: none;">
+            <div class="menu-overlay" id="menu-overlay"></div>
+            <div class="menu-content" id="menu-content">
+                <div class="menu-header">
+                    <div class="logo">
+                        <i class="fas fa-lock"></i>
+                        <h1>SecureVault</h1>
+                    </div>
+                    <button class="close-menu-btn" id="close-menu-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="user-profile">
+                    <div class="profile-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3>My Vault</h3>
+                        <p>Last active: <span id="last-active-time">Just now</span></p>
+                    </div>
+                </div>
+                <nav class="menu-nav">
+                    <ul>
+                        <li><button class="menu-item active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</button></li>
+                        <li><button class="menu-item" data-section="messages"><i class="fas fa-envelope"></i> Messages</button></li>
+                        <li><button class="menu-item" data-section="passwords"><i class="fas fa-key"></i> Passwords</button></li>
+                        <li><button class="menu-item" data-section="notes"><i class="fas fa-sticky-note"></i> Notes</button></li>
+                        <li><button class="menu-item" data-section="documents"><i class="fas fa-file"></i> Documents</button></li>
+                    </ul>
+                    
+                    <div class="menu-divider"></div>
+                    
+                    <ul>
+                        <li><button class="menu-item" data-section="settings"><i class="fas fa-cog"></i> Settings</button></li>
+                        <li><button class="menu-item" data-section="about"><i class="fas fa-info-circle"></i> About</button></li>
+                    </ul>
+                </nav>
+                <div class="menu-footer">
+                    <button id="lock-btn" class="btn-primary">
+                        <i class="fas fa-lock"></i> Lock Vault
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Initial Setup Screen -->
+        <div class="setup-screen" id="setup-screen">
+            <div class="setup-container">
+                <div class="logo">
+                    <i class="fas fa-lock"></i>
+                    <h1>SecureVault</h1>
+                </div>
+                <p class="subtitle">Secure your messages and passwords</p>
+                
+                <form id="initial-setup-form">
+                    <div class="form-group">
+                        <label for="initial-password">Create 6-digit PIN</label>
+                        <div class="password-input">
+                            <input type="password" id="initial-password" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                            <button type="button" class="toggle-password" data-target="initial-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm PIN</label>
+                        <div class="password-input">
+                            <input type="password" id="confirm-password" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                            <button type="button" class="toggle-password" data-target="confirm-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="security-question">Security Question</label>
+                        <select id="security-question" required>
+                            <option value="">Select a question</option>
+                            <option value="What was your first pet's name?">What was your first pet's name?</option>
+                            <option value="What city were you born in?">What city were you born in?</option>
+                            <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                            <option value="What was your first school name?">What was your first school name?</option>
+                            <option value="What is your favorite book?">What is your favorite book?</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="security-answer">Security Answer</label>
+                        <input type="text" id="security-answer" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Create Vault</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Login Screen -->
+        <div class="login-screen" id="login-screen" style="display: none;">
+            <div class="login-container">
+                <div class="logo">
+                    <i class="fas fa-lock"></i>
+                    <h1>SecureVault</h1>
+                </div>
+                <p class="subtitle">Unlock your secure vault</p>
+                
+                <div class="connection-status" id="connection-status">
+                    <i class="fas fa-wifi"></i>
+                    <span>Online</span>
+                </div>
+                
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-password">Enter 6-digit PIN</label>
+                        <div class="password-input">
+                            <input type="password" id="login-password" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                            <button type="button" class="toggle-password" data-target="login-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" id="login-submit-btn">
+                        <span id="login-btn-text">Unlock</span>
+                        <span id="login-spinner" class="spinner" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i> Unlocking...
+                        </span>
+                    </button>
+                    <button type="button" id="forgot-password-btn" class="btn-link">Forgot PIN?</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Forgot Password Screen -->
+        <div class="forgot-password-screen" id="forgot-password-screen" style="display: none;">
+            <div class="forgot-password-container">
+                <div class="logo">
+                    <i class="fas fa-key"></i>
+                    <h1>Reset PIN</h1>
+                </div>
+                
+                <div id="security-question-step">
+                    <p class="instructions">Answer your security question to reset your PIN</p>
+                    
+                    <form id="security-question-form">
+                        <div class="form-group">
+                            <label id="displayed-question">Security Question</label>
+                            <input type="text" id="security-answer-input" required>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary" id="verify-btn">
+                            <span id="verify-btn-text">Verify</span>
+                            <span id="verify-spinner" class="spinner" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i> Verifying...
+                            </span>
+                        </button>
+                        <button type="button" id="back-to-login-btn" class="btn-link">Back to Login</button>
+                    </form>
+                </div>
+                
+                <div id="reset-password-step" style="display: none;">
+                    <p class="instructions">Create a new 6-digit PIN</p>
+                    
+                    <form id="reset-password-form">
+                        <div class="form-group">
+                            <label for="new-password">New PIN</label>
+                            <div class="password-input">
+                                <input type="password" id="new-password" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                                <button type="button" class="toggle-password" data-target="new-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirm-new-password">Confirm New PIN</label>
+                            <div class="password-input">
+                                <input type="password" id="confirm-new-password" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                                <button type="button" class="toggle-password" data-target="confirm-new-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">Reset PIN</button>
+                        <button type="button" id="cancel-reset-btn" class="btn-link">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main App Screen -->
+        <div class="main-app-screen" id="main-app-screen" style="display: none;">
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="menu-toggle-btn" id="menu-toggle-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="connection-status" id="app-connection-status">
+                        <i class="fas fa-wifi"></i>
+                        <span>Online</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button id="change-theme-btn" class="btn-icon" title="Change Theme">
+                        <i class="fas fa-palette"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <main class="app-content">
+                <!-- Dashboard Section -->
+                <div class="section-content active" id="dashboard-section">
+                    <div class="content-header">
+                        <h2>Dashboard</h2>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="card-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Secure Messages</h3>
+                                <p id="message-count">0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="card-icon">
+                                <i class="fas fa-key"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Saved Passwords</h3>
+                                <p id="password-count">0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="card-icon">
+                                <i class="fas fa-sticky-note"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Secure Notes</h3>
+                                <p id="note-count">0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="card-icon">
+                                <i class="fas fa-file"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Secure Documents</h3>
+                                <p id="document-count">0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card recent-activity">
+                            <div class="card-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Recent Activity</h3>
+                                <ul id="recent-activity-list">
+                                    <li>No recent activity</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card security-status">
+                            <div class="card-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Security Status</h3>
+                                <div class="security-meter">
+                                    <div class="meter-bar" id="security-meter-bar"></div>
+                                    <span id="security-score">0%</span>
+                                </div>
+                                <ul id="security-tips">
+                                    <li>Use a strong master PIN</li>
+                                    <li>Enable auto-lock</li>
+                                    <li>Regularly backup your data</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Messages Section -->
+                <div class="section-content" id="messages-section">
+                    <div class="content-header">
+                        <h2>Secure Messages</h2>
+                        <button id="add-message-btn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Add Message
+                        </button>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="add-item-card" id="new-message-card" style="display: none;">
+                            <div class="card-header">
+                                <h3>New Secure Message</h3>
+                                <button class="close-btn" id="close-message-form">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <form id="new-message-form">
+                                <div class="form-group">
+                                    <label for="message-title">Title</label>
+                                    <input type="text" id="message-title" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="message-content">Content</label>
+                                    <textarea id="message-content" rows="4" required></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary">Save</button>
+                            </form>
+                        </div>
+                        
+                        <div class="message-list" id="message-list">
+                            <!-- Messages will be added here dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Passwords Section -->
+                <div class="section-content" id="passwords-section">
+                    <div class="content-header">
+                        <h2>Saved Passwords</h2>
+                        <div class="header-actions">
+                            <button id="import-passwords-btn" class="btn-secondary">
+                                <i class="fas fa-file-import"></i> Import
+                            </button>
+                            <button id="export-passwords-btn" class="btn-secondary">
+                                <i class="fas fa-file-export"></i> Export
+                            </button>
+                            <button id="add-password-btn" class="btn-primary">
+                                <i class="fas fa-plus"></i> Add Password
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="add-item-card" id="new-password-card" style="display: none;">
+                            <div class="card-header">
+                                <h3>New Password Entry</h3>
+                                <button class="close-btn" id="close-password-form">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <form id="new-password-form">
+                                <div class="form-group">
+                                    <label for="password-service">Service/Website</label>
+                                    <input type="text" id="password-service" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="password-username">Username/Email</label>
+                                    <input type="text" id="password-username" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="password-value">Password</label>
+                                    <div class="password-input">
+                                        <input type="password" id="password-value" required>
+                                        <button type="button" class="toggle-password" data-target="password-value">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button type="button" id="generate-password" class="btn-icon" title="Generate Password">
+                                            <i class="fas fa-dice"></i>
+                                        </button>
+                                    </div>
+                                    <div class="password-strength" id="password-strength">
+                                        <div class="strength-meter">
+                                            <div class="strength-bar" id="strength-bar"></div>
+                                        </div>
+                                        <span id="strength-text">Weak</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="password-notes">Notes</label>
+                                    <textarea id="password-notes" rows="2"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="password-tags">Tags</label>
+                                    <input type="text" id="password-tags" placeholder="Comma separated tags">
+                                </div>
+                                <button type="submit" class="btn-primary">Save</button>
+                            </form>
+                        </div>
+                        
+                        <div class="password-list" id="password-list">
+                            <!-- Passwords will be added here dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes Section -->
+                <div class="section-content" id="notes-section">
+                    <div class="content-header">
+                        <h2>Secure Notes</h2>
+                        <button id="add-note-btn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Add Note
+                        </button>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="add-item-card" id="new-note-card" style="display: none;">
+                            <div class="card-header">
+                                <h3>New Secure Note</h3>
+                                <button class="close-btn" id="close-note-form">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <form id="new-note-form">
+                                <div class="form-group">
+                                    <label for="note-title">Title</label>
+                                    <input type="text" id="note-title" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="note-content">Content</label>
+                                    <textarea id="note-content" rows="6" required></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary">Save</button>
+                            </form>
+                        </div>
+                        
+                        <div class="note-list" id="note-list">
+                            <!-- Notes will be added here dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Documents Section -->
+                <div class="section-content" id="documents-section">
+                    <div class="content-header">
+                        <h2>Secure Documents</h2>
+                        <button id="add-document-btn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Add Document
+                        </button>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="add-item-card" id="new-document-card" style="display: none;">
+                            <div class="card-header">
+                                <h3>Upload Document</h3>
+                                <button class="close-btn" id="close-document-form">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <form id="new-document-form">
+                                <div class="form-group">
+                                    <label for="document-title">Title</label>
+                                    <input type="text" id="document-title" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="document-file">Select File</label>
+                                    <input type="file" id="document-file" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="document-notes">Notes</label>
+                                    <textarea id="document-notes" rows="2"></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary">Upload</button>
+                            </form>
+                        </div>
+                        
+                        <div class="document-list" id="document-list">
+                            <!-- Documents will be added here dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Section -->
+                <div class="section-content" id="settings-section">
+                    <div class="content-header">
+                        <h2>Settings</h2>
+                    </div>
+                    
+                    <div class="settings-tabs">
+                        <button class="settings-tab active" data-tab="appearance">Appearance</button>
+                        <button class="settings-tab" data-tab="security">Security</button>
+                        <button class="settings-tab" data-tab="backup">Backup</button>
+                        <button class="settings-tab" data-tab="account">Account</button>
+                        <button class="settings-tab" data-tab="advanced">Advanced</button>
+                    </div>
+                    
+                    <div class="settings-tab-content active" id="appearance-tab">
+                        <div class="settings-group">
+                            <h3>Theme</h3>
+                            <div class="setting-item">
+                                <label>Current Theme: <span id="current-theme-name">Dark</span></label>
+                                <button id="change-theme-settings-btn" class="btn-secondary">
+                                    Change Theme
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <h3>Display</h3>
+                            <div class="setting-item">
+                                <label>Font Size</label>
+                                <select id="font-size-select">
+                                    <option value="small">Small</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="large">Large</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-tab-content" id="security-tab">
+                        <div class="settings-group">
+                            <h3>Auto-Lock</h3>
+                            <div class="setting-item">
+                                <label>Auto-Lock after inactivity</label>
+                                <select id="auto-lock-select">
+                                    <option value="1">1 minute</option>
+                                    <option value="5">5 minutes</option>
+                                    <option value="15" selected>15 minutes</option>
+                                    <option value="30">30 minutes</option>
+                                    <option value="60">1 hour</option>
+                                    <option value="0">Never</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <h3>Authentication</h3>
+                            <div class="setting-item">
+                                <label>Enable Biometric Authentication</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="biometric-auth-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>Enable Clipboard Clear</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="clipboard-clear-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                                <span class="setting-description">Automatically clear clipboard after 30 seconds</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-tab-content" id="backup-tab">
+                        <div class="settings-group">
+                            <h3>Backup & Restore</h3>
+                            <div class="setting-item">
+                                <button id="export-data-btn" class="btn-secondary">
+                                    <i class="fas fa-file-export"></i> Export All Data
+                                </button>
+                                <button id="import-data-btn" class="btn-secondary">
+                                    <i class="fas fa-file-import"></i> Import Data
+                                </button>
+                            </div>
+                            <div class="setting-item">
+                                <label>Auto-Backup Frequency</label>
+                                <select id="backup-frequency-select">
+                                    <option value="0">Never</option>
+                                    <option value="1">Daily</option>
+                                    <option value="7" selected>Weekly</option>
+                                    <option value="30">Monthly</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-tab-content" id="account-tab">
+                        <div class="settings-group">
+                            <h3>Change PIN</h3>
+                            <form id="change-pin-form">
+                                <div class="form-group">
+                                    <label for="current-pin">Current PIN</label>
+                                    <div class="password-input">
+                                        <input type="password" id="current-pin" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                                        <button type="button" class="toggle-password" data-target="current-pin">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-pin-settings">New PIN</label>
+                                    <div class="password-input">
+                                        <input type="password" id="new-pin-settings" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                                        <button type="button" class="toggle-password" data-target="new-pin-settings">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirm-new-pin">Confirm New PIN</label>
+                                    <div class="password-input">
+                                        <input type="password" id="confirm-new-pin" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required>
+                                        <button type="button" class="toggle-password" data-target="confirm-new-pin">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-primary">Change PIN</button>
+                            </form>
+                        </div>
+                        
+                        <div class="settings-group">
+                            <h3>Security Questions</h3>
+                            <form id="security-questions-form">
+                                <div class="form-group">
+                                    <label for="settings-security-question">Security Question</label>
+                                    <select id="settings-security-question" required>
+                                        <option value="">Select a question</option>
+                                        <option value="What was your first pet's name?">What was your first pet's name?</option>
+                                        <option value="What city were you born in?">What city were you born in?</option>
+                                        <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                                        <option value="What was your first school name?">What was your first school name?</option>
+                                        <option value="What is your favorite book?">What is your favorite book?</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-security-answer">Answer</label>
+                                    <input type="text" id="settings-security-answer" required>
+                                </div>
+                                <button type="submit" class="btn-primary">Update Security</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-tab-content" id="advanced-tab">
+                        <div class="settings-group">
+                            <h3>Password Generator</h3>
+                            <div class="setting-item">
+                                <label>Enable Password Generator</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="password-generator-toggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>Password Generator Length</label>
+                                <input type="range" id="password-length-range" min="8" max="32" value="12">
+                                <span id="password-length-value">12</span> characters
+                            </div>
+                            <div class="setting-item">
+                                <label>Include Special Characters</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="special-chars-toggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- About Section -->
+                <div class="section-content" id="about-section">
+                    <div class="content-header">
+                        <h2>About SecureVault</h2>
+                    </div>
+                    
+                    <div class="about-tabs">
+                        <button class="about-tab active" data-tab="about">About</button>
+                        <button class="about-tab" data-tab="privacy">Privacy Policy</button>
+                        <button class="about-tab" data-tab="help">Help Center</button>
+                    </div>
+                    
+                    <div class="about-tab-content active" id="about-tab">
+                        <div class="about-group">
+                            <h3>About SecureVault</h3>
+                            <p>SecureVault v1.2.0</p>
+                            <p>A modern application for securely storing your messages, passwords, notes, and documents.</p>
+                            <p>All your data is encrypted and stored locally on your device.</p>
+                            <p>Last updated: <span id="last-updated">Loading...</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="about-tab-content" id="privacy-tab">
+                        <div class="about-group">
+                            <h3>Privacy Policy</h3>
+                            <p>SecureVault does not collect any personal data from its users. All information you store in the app remains on your device and is never transmitted to our servers or any third parties.</p>
+                            <p>Your data is encrypted using industry-standard encryption algorithms before being stored locally on your device.</p>
+                            <p>We believe in your right to privacy and have designed SecureVault with this principle in mind.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="about-tab-content" id="help-tab">
+                        <div class="about-group">
+                            <h3>Help Center</h3>
+                            <p>To begin using SecureVault, you'll need to create a 6-digit PIN and set up a security question.</p>
+                            <p>You can store four types of items in your vault:</p>
+                            <ul>
+                                <li><strong>Messages:</strong> Short text entries for sensitive information</li>
+                                <li><strong>Passwords:</strong> Website credentials and other passwords</li>
+                                <li><strong>Notes:</strong> Longer text entries for secure notes</li>
+                                <li><strong>Documents:</strong> Files you want to keep secure</li>
+                            </ul>
+                            <p>If you're experiencing issues with the app, contact our team at support@securevault.example.com.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- Custom Alert -->
+        <div class="custom-alert" id="custom-alert" style="display: none;">
+            <div class="alert-content">
+                <div class="alert-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="alert-message" id="alert-message"></div>
+                <button class="btn-primary" id="alert-ok-btn">OK</button>
+            </div>
+        </div>
+        
+        <!-- Theme Preview -->
+        <div class="theme-preview" id="theme-preview" style="display: none;">
+            <div class="theme-preview-content">
+                <h2 id="theme-preview-name">Dark</h2>
+                <div class="theme-preview-colors">
+                    <div class="color-box" style="background-color: var(--primary-color);"></div>
+                    <div class="color-box" style="background-color: var(--secondary-color);"></div>
+                    <div class="color-box" style="background-color: var(--background-color);"></div>
+                    <div class="color-box" style="background-color: var(--text-color);"></div>
+                    <div class="color-box" style="background-color: var(--accent-color);"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Import Modal -->
+        <div class="modal" id="import-modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Import Data</h3>
+                    <button class="close-btn" id="close-import-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Select File</label>
+                        <input type="file" id="import-file" accept=".json">
+                    </div>
+                    <div class="form-group">
+                        <label>Import Options</label>
+                        <select id="import-option">
+                            <option value="merge">Merge with existing data</option>
+                            <option value="replace">Replace all data</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="confirm-import-btn" class="btn-primary">Import</button>
+                    <button id="cancel-import-btn" class="btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
